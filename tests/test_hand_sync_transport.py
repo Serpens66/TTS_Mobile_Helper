@@ -67,7 +67,7 @@ class HandSyncLuaTest(unittest.TestCase):
         # Unveränderter ganzer Helper; nur VM-lokale Ausgangsbindung und Scheduler-Modell.
         self.lua.execute(source + '''
 snapshot_ready=true;helper_instance='helper:actual';sync_run='run:actual'
-TRACKED_COLORS={'Red','Blue','Green','White'}
+TRACKED_COLORS={'White','Brown','Red','Orange','Green','Blue','Purple'}
 scheduleHandScan_TTSmobile=record_hand
 scheduleTableScan_TTSmobile=record_table
 ''')
@@ -85,12 +85,21 @@ scheduleTableScan_TTSmobile=record_table
 
     def test_bad_array_rejected_atomically(self):
         for value in ('broken', '{}', '{"1":"Red"}', '"Red"', 'null',
-                      '["Red",42]', '["Red",null,"Blue"]', '["Red",null]', '[null]', '["Red","Grey"]',
+                      '["Red",42]', '["Red",null,"Blue"]', '["Red",null]', '[null]',
                       '["Red",{}]', '["Red",true]'):
             with self.subTest(value=value):
                 self.calls.clear()
                 self.send(value)
                 self.assertEqual(self.calls, [])
+
+    def test_unavailable_colors_skipped_without_rejecting_valid_colors(self):
+        for color in ("Yellow", "Teal", "Pink", "Grey"):
+            with self.subTest(color=color):
+                self.calls.clear()
+                self.send(json.dumps(["Red", color, "Blue"]))
+                self.assertEqual(self.calls, [("hand", "Red", "request_hand_sync", .1, True),
+                                            ("hand", "Blue", "request_hand_sync", .1, True),
+                                            ("table", "request_hand_sync", .1, True)])
 
     def test_userdata_field_not_coerced(self):
         self.send(object())

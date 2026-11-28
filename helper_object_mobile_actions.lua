@@ -376,7 +376,7 @@ function handleExternalMessage_TTSmobile(data)
         local count = 0
         for key, color in pairs(colors) do
             if type(key) ~= "number" or key < 1 or key % 1 ~= 0
-                or type(color) ~= "string" or not isValidPlayerColor_TTSmobile(color) then
+                or type(color) ~= "string" then
                 return
             end
             count = count + 1
@@ -387,7 +387,9 @@ function handleExternalMessage_TTSmobile(data)
             end
         end
         for _, color in ipairs(colors) do
-            scheduleHandScan_TTSmobile(color, "request_hand_sync", 0.1, data.force == true)
+            if isValidPlayerColor_TTSmobile(color) then
+                scheduleHandScan_TTSmobile(color, "request_hand_sync", 0.1, data.force == true)
+            end
         end
         scheduleTableScan_TTSmobile("request_hand_sync", 0.1, data.force == true)
     end

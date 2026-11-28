@@ -100,7 +100,7 @@ The executable and its companion files are written to `dist/TTSMobileHelper/`. D
 
 ## Tests
 
-Run `python -m unittest discover -s tests -v` after installing the Python dependencies. For changes to the Lua helper, also test the matching Lua and Python versions on a separate TTS table.
+Run `python -m unittest discover -s tests -v` after installing the Python dependencies. For changes to the Lua helper, also test the matching Lua and Python versions on a separate TTS table. The Lua transport tests additionally use `lupa` when installed. In TTS, verify that "Sync all hands" produces fresh updates for every available hand, including tables where some standard player colors have no seat.
 
 ## Credits
 
