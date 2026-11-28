@@ -1184,7 +1184,7 @@ def request_tts_hand_sync_for_colors(colors):
         if colors:
             get_tts_api_chatgpt().custom_message({
                 "action": "request_hand_sync", "helper": helper, "run": run,
-                "colors": colors, "force": True,
+                "colors_json": json.dumps(colors), "force": True,
             })
     except Exception as exc:
         print(f"[TTS] Hand sync request failed: {exc}")

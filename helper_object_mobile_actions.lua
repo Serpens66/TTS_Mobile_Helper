@@ -363,11 +363,31 @@ function handleExternalMessage_TTSmobile(data)
     if data.action == "card_action" then
         local ok, guids = pcall(JSON.decode, data.guids_json or "")
         handleCardAction_TTSmobile(data, ok and guids or nil)
-    elseif data.action == "request_hand_sync" and type(data.colors) == "table" then
-        for _, color in ipairs(data.colors) do
-            if isValidPlayerColor_TTSmobile(color) then
-                scheduleHandScan_TTSmobile(color, "request_hand_sync", 0.1, data.force == true)
+    elseif data.action == "request_hand_sync" then
+        -- JSON null becomes Lua nil and can disappear from the decoded array.
+        if type(data.colors_json) ~= "string" or not data.colors_json:match("^%s*%[")
+            or data.colors_json:match("%f[%a]null%f[%A]") then
+            return
+        end
+        local ok, colors = pcall(JSON.decode, data.colors_json)
+        if not ok or type(colors) ~= "table" then
+            return
+        end
+        local count = 0
+        for key, color in pairs(colors) do
+            if type(key) ~= "number" or key < 1 or key % 1 ~= 0
+                or type(color) ~= "string" or not isValidPlayerColor_TTSmobile(color) then
+                return
             end
+            count = count + 1
+        end
+        for index = 1, count do
+            if colors[index] == nil then
+                return
+            end
+        end
+        for _, color in ipairs(colors) do
+            scheduleHandScan_TTSmobile(color, "request_hand_sync", 0.1, data.force == true)
         end
         scheduleTableScan_TTSmobile("request_hand_sync", 0.1, data.force == true)
     end
